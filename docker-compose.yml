@@ -1,0 +1,37 @@
+services:
+  # SQL Server Service
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: aspmsql-mssql
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_SA_PASSWORD: 'SqlPassword!123'
+      MSSQL_PID: 'Developer'
+    ports:
+      - "1433:1433"
+    volumes:
+      - ./mssql-data:/var/opt/mssql/data
+
+  # ASP.NET Application Service
+  aspmsql-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aspmsql-app
+    depends_on:
+      - mssql
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      DBHOST: mssql
+      DBPORT: 1433
+      DBUSER: sa
+      DBPASSWORD: SqlPassword!123
+      DBNAME: AspMSSQLDb
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:
+    driver: local
